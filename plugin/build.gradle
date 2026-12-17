@@ -3,12 +3,12 @@ apply plugin: 'com.android.library'
 android {
     namespace 'org.godotengine.godot.plugin.share'
     compileSdkVersion 33
-    
+
     defaultConfig {
         minSdkVersion 19
         targetSdkVersion 33
     }
-    
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -16,6 +16,6 @@ android {
 }
 
 dependencies {
-    compileOnly 'org.godotengine:godot:3.5.2-stable'
+    compileOnly files('libs/godot-lib.release.aar')
     implementation 'androidx.core:core:1.9.0'
 }
