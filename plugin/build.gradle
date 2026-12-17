@@ -16,6 +16,6 @@ android {
 }
 
 dependencies {
-    compileOnly 'org.godotengine:godot:3.6.1-stable'
+    compileOnly 'org.godotengine:godot:3.5.2-stable'
     implementation 'androidx.core:core:1.9.0'
 }
