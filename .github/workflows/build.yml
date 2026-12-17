@@ -18,13 +18,41 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle 7.6.4
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 7.6.4
+
+      - name: Accept Android licenses
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "SDK=$SDK"
+          SDKMGR="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMGR" ]; then
+            SDKMGR=$(find "$SDK" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          fi
+          echo "SDKMGR=$SDKMGR"
+          yes | "$SDKMGR" --licenses || true
+          "$SDKMGR" "platforms;android-33" "build-tools;33.0.2" || true
+
+      - name: Download Godot export templates
+        run: |
+          curl -fL -o /tmp/templates.tpz "https://github.com/godotengine/godot-builds/releases/download/3.6.1-stable/Godot_v3.6.1-stable_export_templates.tpz" \
+            || curl -fL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/3.6.1-stable/Godot_v3.6.1-stable_export_templates.tpz"
+          mkdir -p /tmp/templates
+          unzip -q -o /tmp/templates.tpz -d /tmp/templates
+          ls -la /tmp/templates/templates/ | head -n 50
+          mkdir -p /tmp/android_src
+          unzip -q -o /tmp/templates/templates/android_source.zip -d /tmp/android_src
+          mkdir -p plugin/libs
+          AAR=$(find /tmp/android_src -name "godot-lib*.release.aar" | head -n 1)
+          echo "Found AAR: $AAR"
+          if [ -z "$AAR" ]; then
+            echo "ERROR: godot-lib.release.aar not found in templates"
+            exit 1
+          fi
+          cp "$AAR" plugin/libs/godot-lib.release.aar
+          ls -la plugin/libs/
 
       - name: Build AAR
         run: gradle :plugin:assembleRelease
